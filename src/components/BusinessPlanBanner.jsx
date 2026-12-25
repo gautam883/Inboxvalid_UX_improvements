@@ -27,7 +27,7 @@ export default function BusinessPlanBanner({ onDismiss }) {
         <strong>Business Pro Trial</strong>
         <p>Add <b>90,000 credits</b> for 30 days with no daily limit.</p>
       </div>
-      <a href="https://inboxvalid.com">Apply Now <ArrowRight size={16} aria-hidden="true" /></a>
+      <a href="https://inboxvalid.com" target="_blank" rel="noopener noreferrer">Apply Now <ArrowRight size={16} aria-hidden="true" /></a>
       <button className="dismiss" type="button" aria-label="Dismiss trial banner" onClick={onDismiss}>
         <Icon name="close" />
       </button>

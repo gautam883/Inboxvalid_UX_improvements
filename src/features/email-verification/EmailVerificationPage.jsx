@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import BusinessPlanBanner from '../../components/BusinessPlanBanner.jsx';
 import AllowBlockList from './AllowBlockList.jsx';
 import RecentChecks from './RecentChecks.jsx';
@@ -19,9 +19,24 @@ export default function EmailVerificationPage({ showTrial, onDismissTrial }) {
   const [result, setResult] = useState(referenceChecks[0]);
   const [history, setHistory] = useState(referenceChecks);
   const [rules, setRules] = useState([]);
+  const [emailError, setEmailError] = useState(false);
+  const [pendingCheck, setPendingCheck] = useState(null);
+  const checking = Boolean(pendingCheck);
+
+  useEffect(() => {
+    if (!pendingCheck) return;
+    // Simulate the request interval while the prototype uses local checks.
+    const timer = window.setTimeout(() => {
+      setResult(pendingCheck);
+      setHistory(previous => [pendingCheck, ...previous]);
+      setPendingCheck(null);
+    }, 750);
+    return () => window.clearTimeout(timer);
+  }, [pendingCheck]);
 
   function checkEmail(event) {
     event.preventDefault();
+    if (checking || !email.trim()) return;
     const address = email.trim().toLowerCase();
     const domain = address.split('@').at(-1);
     const matchedRule = rules.find(rule => rule.target === address)
@@ -30,8 +45,8 @@ export default function EmailVerificationPage({ showTrial, onDismissTrial }) {
     const check = {
       id: crypto.randomUUID(), email: address, status, provider: '—', date: new Date().toLocaleString('en-GB'),
     };
-    setResult(check);
-    setHistory(previous => [check, ...previous]);
+    setResult(null);
+    setPendingCheck(check);
   }
 
   function addRule(rule) {
@@ -55,10 +70,31 @@ export default function EmailVerificationPage({ showTrial, onDismissTrial }) {
         <form className="verification-form" onSubmit={checkEmail}>
           <label className="eyebrow" htmlFor="email">Email address</label>
           <div className="check-form">
-            <input id="email" type="email" required placeholder="name@company.com" value={email}
-              onChange={event => { setEmail(event.target.value); setResult(null); }} />
-            <button type="submit" disabled={!email.trim()}>Check email · 1 credit</button>
+            <input
+              id="email"
+              type="email"
+              required
+              placeholder="name@company.com"
+              value={email}
+              aria-invalid={emailError}
+              aria-describedby={emailError ? 'email-error' : undefined}
+              onInvalid={event => {
+                event.preventDefault();
+                setEmailError(true);
+                event.target.focus();
+              }}
+              onChange={event => {
+                setEmail(event.target.value);
+                setResult(null);
+                setEmailError(false);
+                setPendingCheck(null);
+              }}
+            />
+            <button type="submit" className="form-action verify-action" disabled={!email.trim()} aria-disabled={checking} aria-busy={checking}>
+              {checking ? 'Checking…' : 'Check email · 1 credit'}
+            </button>
           </div>
+          {emailError && <p className="form-error" id="email-error" role="alert">Enter a complete email address, like name@company.com.</p>}
         </form>
         <div role="status">
           {result && (

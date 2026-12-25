@@ -3,10 +3,16 @@ import { useState } from 'react';
 export default function AllowBlockList({ rules, onAddRule }) {
   const [target, setTarget] = useState('');
 
+  const [feedback, setFeedback] = useState('');
+  const normalizedTarget = target.trim().toLowerCase();
+  const editing = rules.some(rule => rule.target === normalizedTarget);
+
   function handleSubmit(event) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    onAddRule({ target: target.trim().toLowerCase(), list: form.get('list'), date: new Date().toLocaleDateString() });
+    const list = form.get('list');
+    onAddRule({ target: normalizedTarget, list, date: new Date().toLocaleDateString() });
+    setFeedback(list + ' rule ' + (editing ? 'updated' : 'added') + ' for ' + normalizedTarget + '.');
     setTarget('');
   }
 
@@ -17,10 +23,16 @@ export default function AllowBlockList({ rules, onAddRule }) {
       <form className="rule-form" onSubmit={handleSubmit}>
         <input required aria-label="Email address or domain" placeholder="jane@acme.com or acme.com"
           pattern="([^\s@]+@)?[^\s@.]+(\.[^\s@.]+)+" value={target}
-          onChange={event => setTarget(event.target.value)} />
+          onChange={event => {
+            setTarget(event.target.value);
+            setFeedback('');
+          }} />
         <select name="list" aria-label="Rule type"><option>Block</option><option>Allow</option></select>
-        <button type="submit">Add</button>
+        <button type="submit" className="form-action" disabled={!normalizedTarget}>
+          {editing ? 'Update' : 'Add'}
+        </button>
       </form>
+      <div className="rule-feedback" role="status">{feedback}</div>
       <div className="table-scroll">
         <table>
           <thead><tr><th>Address or domain</th><th>List</th><th>Added</th></tr></thead>
