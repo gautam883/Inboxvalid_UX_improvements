@@ -1,0 +1,37 @@
+import { useState } from 'react';
+
+export default function AllowBlockList({ rules, onAddRule }) {
+  const [target, setTarget] = useState('');
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    onAddRule({ target: target.trim().toLowerCase(), list: form.get('list'), date: new Date().toLocaleDateString() });
+    setTarget('');
+  }
+
+  return (
+    <section className="panel" aria-labelledby="rules-title">
+      <h2 id="rules-title">Allow and block list</h2>
+      <p className="muted">Matching addresses skip the check and come back valid (allow) or invalid (block). An exact address beats its domain. Each lookup is still charged as one verification.</p>
+      <form className="rule-form" onSubmit={handleSubmit}>
+        <input required aria-label="Email address or domain" placeholder="jane@acme.com or acme.com"
+          pattern="([^\s@]+@)?[^\s@.]+(\.[^\s@.]+)+" value={target}
+          onChange={event => setTarget(event.target.value)} />
+        <select name="list" aria-label="Rule type"><option>Block</option><option>Allow</option></select>
+        <button type="submit">Add</button>
+      </form>
+      <div className="table-scroll">
+        <table>
+          <thead><tr><th>Address or domain</th><th>List</th><th>Added</th></tr></thead>
+          <tbody>
+            {rules.map(rule => (
+              <tr key={rule.target}><td>{rule.target}</td><td>{rule.list}</td><td>{rule.date}</td></tr>
+            ))}
+            {!rules.length && <tr><td colSpan={3} className="muted">No rules yet.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
