@@ -42,10 +42,9 @@ export default function EmailVerificationPage({ showTrial, onDismissTrial }) {
     <main id="verification">
       {showTrial && <BusinessPlanBanner onDismiss={onDismissTrial} />}
       <section className="verification" aria-labelledby="check-title">
-        <div className="eyebrow">Email Verification</div>
         <div className="verification-intro">
           <div>
-            <h2 id="check-title">Is this email safe to send to?</h2>
+            <h2 id="check-title">Verify an email address</h2>
             <p className="muted">Check whether an email address really exists before you send to it, so your emails land instead of bouncing.</p>
           </div>
           <aside className="cost"><span>Cost</span><strong>1 credit</strong><span>Per check</span></aside>
