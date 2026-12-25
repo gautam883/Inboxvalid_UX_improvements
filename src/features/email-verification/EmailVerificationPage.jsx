@@ -25,7 +25,7 @@ export default function EmailVerificationPage({ showTrial, onDismissTrial }) {
 
   useEffect(() => {
     if (!pendingCheck) return;
-    // Simulate the request interval while the prototype uses local checks.
+    // Simulate a request before displaying the fixed demo result.
     const timer = window.setTimeout(() => {
       setResult(pendingCheck);
       setHistory(previous => [pendingCheck, ...previous]);
@@ -37,13 +37,11 @@ export default function EmailVerificationPage({ showTrial, onDismissTrial }) {
   function checkEmail(event) {
     event.preventDefault();
     if (checking || !email.trim()) return;
-    const address = email.trim().toLowerCase();
-    const domain = address.split('@').at(-1);
-    const matchedRule = rules.find(rule => rule.target === address)
-      ?? rules.find(rule => rule.target === domain);
-    const status = matchedRule ? matchedRule.list + ' rule matched' : 'Format passed';
     const check = {
-      id: crypto.randomUUID(), email: address, status, provider: '—', date: new Date().toLocaleString('en-GB'),
+      ...referenceChecks[0],
+      id: crypto.randomUUID(),
+      email: email.trim(),
+      date: new Date().toLocaleString('en-GB'),
     };
     setResult(null);
     setPendingCheck(check);
@@ -99,7 +97,8 @@ export default function EmailVerificationPage({ showTrial, onDismissTrial }) {
         <div role="status">
           {result && (
             <dl className="result">
-              <dt>Status</dt><dd><StatusBadge status={result.status} /></dd>
+              <dt>Status</dt>
+              <dd><StatusBadge status={result.status} /></dd>
               <dt>Trust score</dt><dd className="score">{result.score == null ? 'Unavailable' : <><progress max="100" value={result.score} aria-label="Trust score" /><code>{result.score}/100</code></>}</dd>
               <dt>Provider</dt><dd>{result.provider}</dd>
               <dt>MX host</dt><dd><code>{result.mxHost ?? 'Unavailable'}</code></dd>

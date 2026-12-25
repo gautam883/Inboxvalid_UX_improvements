@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 
 export default function AllowBlockList({ rules, onAddRule }) {
   const [target, setTarget] = useState('');
@@ -27,7 +28,13 @@ export default function AllowBlockList({ rules, onAddRule }) {
             setTarget(event.target.value);
             setFeedback('');
           }} />
-        <select name="list" aria-label="Rule type"><option>Block</option><option>Allow</option></select>
+        <div className="rule-select">
+          <select name="list" aria-label="Rule type">
+            <option>Block</option>
+            <option>Allow</option>
+          </select>
+          <ChevronDown size={16} aria-hidden="true" />
+        </div>
         <button type="submit" className="form-action" disabled={!normalizedTarget}>
           {editing ? 'Update' : 'Add'}
         </button>
